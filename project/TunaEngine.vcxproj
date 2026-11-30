@@ -163,6 +163,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Application\FrameWork.cpp" />
     <ClCompile Include="Application\Game.cpp" />
     <ClCompile Include="Application\main.cpp" />
     <ClCompile Include="externals\imgui\imgui.cpp">
@@ -203,6 +204,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Source\Graphics\Core\Fence.cpp" />
     <ClCompile Include="Source\Graphics\DirectXCommon.cpp" />
     <ClCompile Include="Source\Graphics\Frame\RenderOutput.cpp" />
+    <ClCompile Include="Source\Graphics\GraphicsSystem.cpp" />
     <ClCompile Include="Source\Graphics\Material\Material.cpp" />
     <ClCompile Include="Source\Graphics\Pipeline\GraphicsPipeline.cpp" />
     <ClCompile Include="Source\Graphics\Pipeline\PipelineLibrary.cpp" />
@@ -224,6 +226,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Source\Input\Mouse.cpp" />
     <ClCompile Include="Source\Manager\ImGuiManager.cpp" />
     <ClCompile Include="Source\Math\Collision\Collision.cpp" />
+    <ClCompile Include="Source\Object\ObjectSystem.cpp" />
     <ClCompile Include="Source\Object\Particle\BillboardMatrix.cpp" />
     <ClCompile Include="Source\Object\Particle\Field\ParticleField.cpp" />
     <ClCompile Include="Source\Object\Particle\Field\ParticleFieldManager.cpp" />
@@ -331,6 +334,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     </None>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Application\FrameWork.h" />
     <ClInclude Include="Application\Game.h" />
     <ClInclude Include="externals\imgui\imconfig.h" />
     <ClInclude Include="externals\imgui\imgui.h" />
@@ -352,6 +356,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Source\Graphics\Core\Fence.h" />
     <ClInclude Include="Source\Graphics\DirectXCommon.h" />
     <ClInclude Include="Source\Graphics\Frame\RenderOutput.h" />
+    <ClInclude Include="Source\Graphics\GraphicsSystem.h" />
     <ClInclude Include="Source\Graphics\Material\Material.h" />
     <ClInclude Include="Source\Graphics\Pipeline\GraphicsPipeline.h" />
     <ClInclude Include="Source\Graphics\Pipeline\PipelineConfig.h" />
@@ -385,6 +390,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Source\Math\Collision\Segment.h" />
     <ClInclude Include="Source\Math\Collision\Sphere.h" />
     <ClInclude Include="Source\Math\Collision\Triangle.h" />
+    <ClInclude Include="Source\Object\ObjectSystem.h" />
     <ClInclude Include="Source\Object\Particle\BillboardMatrix.h" />
     <ClInclude Include="Source\Object\Particle\BillboardMode.h" />
     <ClInclude Include="Source\Object\Particle\Field\ParticleField.h" />
