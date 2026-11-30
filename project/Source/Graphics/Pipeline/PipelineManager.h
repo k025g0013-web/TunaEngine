@@ -29,6 +29,11 @@ namespace Tuna {
             PipelineMode mode
         );
 
+        void Bind(
+            ID3D12GraphicsCommandList *commandList,
+            PipelineMode mode
+        ) const;
+
     private:
         std::unique_ptr<PipelineLibrary> pipelineLibrary_;
     };
