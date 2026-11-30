@@ -11,8 +11,9 @@
 using namespace Tuna;
 
 void Game::Initialize(TunaEngine *engine) {
+    // Frameworkの初期化
+    TCFramework::Initialize(engine);
 
-    engine_ = engine;
     assert(engine_ != nullptr);
 
     // エンジンからマネージャを取得
@@ -74,21 +75,9 @@ void Game::Initialize(TunaEngine *engine) {
         false,
         1.0f
     );
-
-    // フレーム時間の初期化
-    previousFrameTime_ = Clock::now();
 }
 
 void Game::Update() {
-
-    //=========================================
-    // 入力更新
-    //=========================================
-
-    engine_->UpdateInput();
-
-    engine_->GetAudioManager()->ClearFinishedVoices();
-
     //=========================================
     // デバッグカメラ切り替え
     //=========================================
@@ -104,22 +93,6 @@ void Game::Update() {
 #endif
 
     //=========================================
-    // DeltaTime
-    //=========================================
-
-    const auto currentFrameTime = Clock::now();
-
-    float deltaTime =
-        std::chrono::duration<float>(
-            currentFrameTime - previousFrameTime_
-        ).count();
-
-    previousFrameTime_ = currentFrameTime;
-
-    // 極端な時間経過を制限
-    deltaTime = (std::min)(deltaTime, 0.1f);
-
-    //=========================================
     // カメラ更新
     //=========================================
 
@@ -129,7 +102,7 @@ void Game::Update() {
     // パーティクル生成
     //=========================================
 
-    EmitParticles(deltaTime);
+    EmitParticles(deltaTime_);
 
     //=========================================
     // ImGui
@@ -152,7 +125,7 @@ void Game::Update() {
     // パーティクル更新
     //=========================================
 
-    particleManager_.Update(deltaTime, &camera_);
+    particleManager_.Update(deltaTime_, &camera_);
 
     //=========================================
     // Lighting
@@ -509,9 +482,6 @@ void Game::DrawImGui() {
 #endif
 
 void Game::Draw() {
-
-    engine_->BeginFrame();
-
     //=========================================
     // 3Dオブジェクト
     //=========================================
@@ -562,6 +532,6 @@ void Game::Draw() {
     );
 
     spriteManager_->Draw(engine_->GetCommandList());
-
-    engine_->EndFrame();
 }
+
+void Game::Finalize(){}

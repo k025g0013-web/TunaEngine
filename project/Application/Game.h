@@ -7,28 +7,19 @@
 #include "Manager/ParticleManager.h"
 
 #include "Object/Particle/BillboardMode.h"
+#include "FrameWork.h"
 #include "Object/Particle/Field/ParticleField.h"
 
 #include <memory>
 #include <vector>
 #include <chrono>
 
-class Game {
+class Game : public TCFramework {
 public:
-    Game() = default;
-    ~Game() = default;
-
-    // 初期化
-    void Initialize(Tuna::TunaEngine *engine);
-
-    // 更新
-    void Update();
-
-    // 描画
-    void Draw();
-
-    // 終了判定
-    bool IsEndRequested() const { return isEndRequested_; }
+    void Initialize(Tuna::TunaEngine *engine) override;
+    void Finalize() override;
+    void Update() override;
+    void Draw() override;
 
 private:
     // パーティクル生成
@@ -38,8 +29,8 @@ private:
     void DrawImGui();
 
 private:
-    // エンジン
-    Tuna::TunaEngine *engine_ = nullptr;
+    // 終了フラグ
+    bool isEndRequested_ = false;
 
     // エンジンから取得するマネージャ
     Tuna::PrimitiveManager *primitiveManager_ = nullptr;
@@ -78,13 +69,6 @@ private:
 
     float emitTimer_ = 0.0f;
     bool isEmitterActive_ = true;
-
-    // 時間計測
-    using Clock = std::chrono::steady_clock;
-    Clock::time_point previousFrameTime_{};
-
-    // 終了フラグ
-    bool isEndRequested_ = false;
 
     // 定数
     static constexpr int kClientWidth = 1280;
