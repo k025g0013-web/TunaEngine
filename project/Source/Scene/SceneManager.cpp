@@ -1,13 +1,19 @@
 #include "SceneManager.h"
 
+#include "TunaEngine.h"
+
 #include "TitleScene.h"
 #include "GameScene.h"
 
 #include <cassert>
+#include <utility>
 
 namespace Tuna {
 
-    void SceneManager::Initialize(TunaEngine *engine, IScene::SceneType initialScene) {
+    void SceneManager::Initialize(
+        TunaEngine *engine,
+        IScene::SceneType initialScene
+    ) {
         assert(engine != nullptr);
 
         engine_ = engine;
@@ -27,6 +33,7 @@ namespace Tuna {
     }
 
     void SceneManager::Update(float deltaTime) {
+
         if (!currentScene_) {
             return;
         }
@@ -34,23 +41,36 @@ namespace Tuna {
         // 現在のシーンを更新
         currentScene_->Update(deltaTime);
 
-        // シーン遷移要求を確認
+        // シーン遷移要求を取得
         auto nextScene = currentScene_->TakeSceneChangeRequest();
 
+        // 遷移要求があれば切り替える
         if (nextScene.has_value()) {
             ChangeScene(nextScene.value());
         }
     }
 
     void SceneManager::Draw() {
+
         if (!currentScene_) {
             return;
         }
 
+        // 現在のシーンを描画
         currentScene_->Draw();
     }
 
-    void SceneManager::ChangeScene(IScene::SceneType nextScene) {
+    void SceneManager::ChangeScene(
+        IScene::SceneType nextScene
+    ) {
+
+        // 次のシーンを生成
+        std::unique_ptr<IScene> newScene = CreateScene(nextScene);
+
+        if (!newScene) {
+            assert(false && "Failed to create scene");
+            return;
+        }
 
         // 現在のシーンを終了
         if (currentScene_) {
@@ -58,16 +78,16 @@ namespace Tuna {
             currentScene_.reset();
         }
 
-        // 次のシーンを生成
-        currentScene_ = CreateScene(nextScene);
+        // 新しいシーンを設定
+        currentScene_ = std::move(newScene);
 
-        assert(currentScene_ != nullptr);
-
-        // 次のシーンを初期化
+        // 新しいシーンを初期化
         currentScene_->Initialize(engine_);
     }
 
-    std::unique_ptr<IScene> SceneManager::CreateScene(IScene::SceneType sceneType) {
+    std::unique_ptr<IScene> SceneManager::CreateScene(
+        IScene::SceneType sceneType
+    ) {
 
         switch (sceneType) {
 

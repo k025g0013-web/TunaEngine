@@ -5,13 +5,13 @@
 #include <memory>
 
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
-	auto engine = std::make_unique<Tuna::TunaEngine>();
-	engine->Initialize(L"TunaEngine", 1280, 720);
+	Tuna::TunaEngine engine;
+	engine.Initialize(L"TunaEngine", 1280, 720);
 
-	TCFramework *game = new Game();
-	game->Run(engine.get());
+	std::unique_ptr<TCFramework> game = std::make_unique<Game>();
+	game->Run(&engine);
 
-	delete game;
-	engine->Finalize();
+	engine.Finalize();
+
 	return 0;
 }

@@ -115,11 +115,6 @@ namespace Tuna {
     //=========================================
 
     void GameScene::Update(float deltaTime) {
-        // SPACEキーでゲームシーンへ遷移
-        if (engine_->Input().TriggerKey(DIK_SPACE)) {
-            RequestSceneChange(SceneType::kTitle);
-        }
-
         //=========================================
         // デバッグカメラ切り替え
         //=========================================
@@ -185,8 +180,7 @@ namespace Tuna {
         //=========================================
         // シーン遷移
         //=========================================
-
-        if (engine_->Input().PushKey(DIK_ESCAPE)) {
+        if (engine_->Input().TriggerKey(DIK_SPACE)) {
             RequestSceneChange(SceneType::kTitle);
         }
     }
@@ -250,8 +244,8 @@ namespace Tuna {
 
                     particleManager_.Emit<FireParticle>(
                         "resources/circle.png",
-                        10,
-                        {},
+                        1,
+                        transform,
                         particleVelocity,
                         3.0f,
                         fireColors[i % 2],
@@ -263,7 +257,6 @@ namespace Tuna {
             }
         }
     }
-
 
     //=========================================
     // ImGui

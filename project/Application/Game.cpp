@@ -9,10 +9,10 @@ void Game::Initialize(Tuna::TunaEngine *engine) {
     // Frameworkの初期化
     TCFramework::Initialize(engine);
 
+    // エンジンの確認
     assert(engine_ != nullptr);
 
     // シーン管理の初期化
-    // 最初はタイトルシーンから開始
     sceneManager_.Initialize(engine_, Tuna::IScene::SceneType::kTitle);
 }
 

@@ -12,8 +12,17 @@ namespace Tuna {
         enum class SceneType {
             kTitle,
             kGame,
-            kDebug,
         };
+
+    private:
+        friend class SceneManager;
+
+        // シーン遷移要求の取得
+        std::optional<SceneType> TakeSceneChangeRequest() {
+            auto result = nextScene_;
+            nextScene_.reset();
+            return result;
+        }
 
     public:
         virtual ~IScene() = default;
@@ -22,13 +31,6 @@ namespace Tuna {
         virtual void Finalize() = 0;
         virtual void Update(float deltaTime) = 0;
         virtual void Draw() = 0;
-
-        // シーン遷移要求の取得
-        std::optional<SceneType> TakeSceneChangeRequest() {
-            auto result = nextScene_;
-            nextScene_.reset();
-            return result;
-        }
 
     protected:
         // シーン遷移要求
