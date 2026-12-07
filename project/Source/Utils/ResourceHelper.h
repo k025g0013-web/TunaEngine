@@ -1,8 +1,12 @@
 #pragma once
+
 #include <d3d12.h>
+#include <wrl.h>
 #include <cassert>
+#include <cstddef>
 
 namespace Tuna {
+
     /// <summary>
     /// アップロードヒープ上にバッファリソースを生成する
     /// </summary>
@@ -20,7 +24,8 @@ namespace Tuna {
     /// 頂点バッファや定数バッファなど、CPUから頻繁に更新する
     /// リソースの生成に使用する。
     /// </remarks>
-    inline ID3D12Resource *CreateBufferResource(ID3D12Device *device, size_t sizeInBytes) {
+    inline Microsoft::WRL::ComPtr<ID3D12Resource>
+        CreateBufferResource(ID3D12Device *device, size_t sizeInBytes) {
 
         // CPUからGPUへ書き込み可能なアップロードヒープを使用する
         D3D12_HEAP_PROPERTIES uploadHeapProperties{};
@@ -46,7 +51,7 @@ namespace Tuna {
         // バッファはROW_MAJORレイアウト固定
         resourceDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 
-        ID3D12Resource *resource = nullptr;
+        Microsoft::WRL::ComPtr<ID3D12Resource> resource;
 
         HRESULT hr =
             device->CreateCommittedResource(
@@ -55,7 +60,7 @@ namespace Tuna {
                 &resourceDesc,
                 D3D12_RESOURCE_STATE_GENERIC_READ,
                 nullptr,
-                IID_PPV_ARGS(&resource));
+                IID_PPV_ARGS(resource.GetAddressOf()));
 
         // リソース生成に失敗した場合は停止
         assert(SUCCEEDED(hr));

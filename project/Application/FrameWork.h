@@ -14,7 +14,10 @@ public:
 	virtual void Update();
 	virtual void Draw() = 0;
 
-	virtual bool IsEndRequest() { return endRequst; }
+	virtual bool IsEndRequest() {
+		return endRequest_;
+	}
+
 
 	void Run(Tuna::TunaEngine *engine);
 
@@ -32,5 +35,5 @@ private:
 	// Framework共通の更新処理
 	void UpdateFramework();
 
-	bool endRequst = false;
+	bool endRequest_ = false;
 };

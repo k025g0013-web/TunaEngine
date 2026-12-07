@@ -150,42 +150,48 @@ namespace Tuna {
 		//==================================================
 		// PCM形式のMediaTypeを生成
 		//==================================================
-		IMFMediaType *mediaType = nullptr;
+		Microsoft::WRL::ComPtr<IMFMediaType> mediaType;
 
-		MFCreateMediaType(&mediaType);
+		HRESULT hr = MFCreateMediaType(mediaType.GetAddressOf());
+
+		assert(SUCCEEDED(hr));
 
 		mediaType->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Audio);
-
 		mediaType->SetGUID(MF_MT_SUBTYPE, MFAudioFormat_PCM);
 
 		//==================================================
 		// SourceReaderへ設定
 		//==================================================
-		reader->SetCurrentMediaType(
-			static_cast<DWORD>(MF_SOURCE_READER_FIRST_AUDIO_STREAM), nullptr, mediaType);
+		hr = reader->SetCurrentMediaType(
+			static_cast<DWORD>(MF_SOURCE_READER_FIRST_AUDIO_STREAM),
+			nullptr,
+			mediaType.Get());
 
-		mediaType->Release();
+		assert(SUCCEEDED(hr));
 	}
 
 	AudioData AudioLoader::ReadMp3Samples(IMFSourceReader *reader) {
+
 		//==================================================
 		// PCMフォーマットを取得
 		//==================================================
-		IMFMediaType *currentType = nullptr;
+		Microsoft::WRL::ComPtr<IMFMediaType> currentType;
 
 		HRESULT hr = reader->GetCurrentMediaType(
-			static_cast<DWORD>(MF_SOURCE_READER_FIRST_AUDIO_STREAM), &currentType);
+			static_cast<DWORD>(MF_SOURCE_READER_FIRST_AUDIO_STREAM),
+			currentType.GetAddressOf());
 
 		assert(SUCCEEDED(hr));
 
 		WAVEFORMATEX *waveFormat = nullptr;
 		UINT32 waveFormatSize = 0;
 
-		hr = MFCreateWaveFormatExFromMFMediaType(currentType, &waveFormat, &waveFormatSize);
+		hr = MFCreateWaveFormatExFromMFMediaType(
+			currentType.Get(),
+			&waveFormat,
+			&waveFormatSize);
 
 		assert(SUCCEEDED(hr));
-
-		currentType->Release();
 
 		//==================================================
 		// PCMデータを読み込む
@@ -193,11 +199,18 @@ namespace Tuna {
 		std::vector<BYTE> audioBuffer;
 
 		while (true) {
-			IMFSample *sample = nullptr;
+
+			Microsoft::WRL::ComPtr<IMFSample> sample;
+
 			DWORD flags = 0;
 
 			hr = reader->ReadSample(
-				static_cast<DWORD>(MF_SOURCE_READER_FIRST_AUDIO_STREAM), 0, nullptr, &flags, nullptr, &sample);
+				static_cast<DWORD>(MF_SOURCE_READER_FIRST_AUDIO_STREAM),
+				0,
+				nullptr,
+				&flags,
+				nullptr,
+				sample.GetAddressOf());
 
 			assert(SUCCEEDED(hr));
 
@@ -211,25 +224,32 @@ namespace Tuna {
 				continue;
 			}
 
-			IMFMediaBuffer *mediaBuffer = nullptr;
+			Microsoft::WRL::ComPtr<IMFMediaBuffer> mediaBuffer;
 
-			hr = sample->ConvertToContiguousBuffer(&mediaBuffer);
+			hr = sample->ConvertToContiguousBuffer(
+				mediaBuffer.GetAddressOf());
+
 			assert(SUCCEEDED(hr));
 
 			BYTE *buffer = nullptr;
 			DWORD maxLength = 0;
 			DWORD currentLength = 0;
 
-			mediaBuffer->Lock(
-				&buffer, &maxLength, &currentLength);
+			hr = mediaBuffer->Lock(
+				&buffer,
+				&maxLength,
+				&currentLength);
+
+			assert(SUCCEEDED(hr));
 
 			audioBuffer.insert(
-				audioBuffer.end(), buffer, buffer + currentLength);
+				audioBuffer.end(),
+				buffer,
+				buffer + currentLength);
 
 			mediaBuffer->Unlock();
 
-			mediaBuffer->Release();
-			sample->Release();
+			// ComPtrが自動的に解放する
 		}
 
 		//==================================================
@@ -238,7 +258,9 @@ namespace Tuna {
 		AudioData audioData{};
 
 		std::memcpy(
-			&audioData.waveFormat, waveFormat, waveFormatSize);
+			&audioData.waveFormat,
+			waveFormat,
+			waveFormatSize);
 
 		audioData.buffer = std::move(audioBuffer);
 

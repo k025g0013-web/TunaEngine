@@ -5,6 +5,10 @@
 #include <algorithm>
 #include <cassert>
 
+#ifdef USE_IMGUI
+#include "Manager/ImGuiManager.h"
+#endif
+
 void TCFramework::Initialize(Tuna::TunaEngine *engine) {
     assert(engine != nullptr);
     engine_ = engine;
@@ -47,6 +51,7 @@ void TCFramework::UpdateFramework() {
     deltaTime_ = (std::min)(deltaTime_, 0.1f);
 }
 
+
 void TCFramework::Run(Tuna::TunaEngine *engine) {
     assert(engine != nullptr);
 
@@ -54,11 +59,22 @@ void TCFramework::Run(Tuna::TunaEngine *engine) {
     Initialize(engine);
 
     while (engine_->ProcessMessage()) {
+
         // Framework共通処理
         UpdateFramework();
 
-        // ゲーム固有の更新処理
+#ifdef USE_IMGUI
+        // ImGuiフレーム開始
+        Tuna::ImGuiManager::GetInstance()->BeginFrame();
+#endif
+
+        // シーンの更新
         Update();
+
+#ifdef USE_IMGUI
+        // ImGuiフレーム終了・描画データ生成
+        Tuna::ImGuiManager::GetInstance()->EndFrame();
+#endif
 
         // 描画
         engine_->BeginFrame();
