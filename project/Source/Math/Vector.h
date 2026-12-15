@@ -18,7 +18,7 @@ namespace Tuna {
 		float z;
 	};
 
-	// 4次元ベクトル（RGBAカラーや同次座標などに使用）
+	// 4次元ベクトル
 	struct Vector4 {
 		float x;
 		float y;
@@ -39,9 +39,23 @@ namespace Tuna {
 		return { lhs.x + rhs.x, lhs.y + rhs.y };
 	}
 
+	// 加算代入
+	inline Vector2 &operator+=(Vector2 &lhs, const Vector2 &rhs) {
+		lhs.x += rhs.x;
+		lhs.y += rhs.y;
+		return lhs;
+	}
+
 	// 減算
 	inline Vector2 operator-(const Vector2 &lhs, const Vector2 &rhs) {
 		return { lhs.x - rhs.x, lhs.y - rhs.y };
+	}
+
+	// 減算代入
+	inline Vector2 &operator-=(Vector2 &lhs, const Vector2 &rhs) {
+		lhs.x -= rhs.x;
+		lhs.y -= rhs.y;
+		return lhs;
 	}
 
 	// スカラー倍
@@ -49,7 +63,7 @@ namespace Tuna {
 		return { lhs.x * scalar, lhs.y * scalar };
 	}
 
-	// スカラー倍（左辺がfloat）
+	// スカラー倍
 	inline Vector2 operator*(float scalar, const Vector2 &rhs) {
 		return { rhs.x * scalar, rhs.y * scalar };
 	}
@@ -89,7 +103,7 @@ namespace Tuna {
 		return { lhs.x * scalar, lhs.y * scalar, lhs.z * scalar };
 	}
 
-	// スカラー倍（左辺がfloat）
+	// スカラー倍
 	inline Vector3 operator*(float scalar, const Vector3 &rhs) {
 		return { rhs.x * scalar, rhs.y * scalar, rhs.z * scalar };
 	}
@@ -103,9 +117,27 @@ namespace Tuna {
 		return { lhs.x + rhs.x, lhs.y + rhs.y, lhs.z + rhs.z, lhs.w + rhs.w };
 	}
 
+	// 加算代入
+	inline Vector4 &operator+=(Vector4 &lhs, const Vector4 &rhs) {
+		lhs.x += rhs.x;
+		lhs.y += rhs.y;
+		lhs.z += rhs.z;
+		lhs.w += rhs.z;
+		return lhs;
+	}
+
 	// 減算
 	inline Vector4 operator-(const Vector4 &lhs, const Vector4 &rhs) {
 		return { lhs.x - rhs.x, lhs.y - rhs.y, lhs.z - rhs.z, lhs.w - rhs.w };
+	}
+
+	// 減算代入
+	inline Vector4 &operator-=(Vector4 &lhs, const Vector4 &rhs) {
+		lhs.x -= rhs.x;
+		lhs.y -= rhs.y;
+		lhs.z -= rhs.z;
+		lhs.w -= rhs.z;
+		return lhs;
 	}
 
 	// スカラー倍
@@ -113,7 +145,7 @@ namespace Tuna {
 		return { lhs.x * scalar, lhs.y * scalar, lhs.z * scalar, lhs.w * scalar };
 	}
 
-	// スカラー倍（左辺がfloat）
+	// スカラー倍
 	inline Vector4 operator*(float scalar, const Vector4 &rhs) {
 		return { rhs.x * scalar, rhs.y * scalar, rhs.z * scalar, rhs.w * scalar };
 	}

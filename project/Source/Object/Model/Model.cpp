@@ -2,6 +2,8 @@
 
 #include <cassert>
 #include <filesystem>
+#include <fstream>
+#include <sstream>
 
 #include "Math/MatrixFunctions.h"
 
@@ -116,15 +118,37 @@ namespace Tuna {
         const std::string directory =
             "Resources/Models/" + fileName_ + "/";
 
-        const std::string extensions[] = {
-            ".png",
-            ".jpg",
-            ".jpeg"
-        };
+        // mtlのmap_Kdで指定されたテクスチャを優先する
+        std::ifstream file(directory + fileName_ + ".mtl");
+        std::string line;
 
-        for (const auto &extension : extensions) {
+        while (std::getline(file, line)) {
 
-            std::filesystem::path path =
+            std::istringstream s(line);
+            std::string identifier;
+            s >> identifier;
+
+            if (identifier != "map_Kd") {
+                continue;
+            }
+
+            // オプションがある場合に備え、最後の項目をファイル名とする
+            std::string textureName, token;
+            while (s >> token) {
+                textureName = token;
+            }
+
+            const std::filesystem::path path = directory + textureName;
+
+            if (std::filesystem::is_regular_file(path)) {
+                return path.string();
+            }
+        }
+
+        // 指定がなければ、これまで通り同名の画像を探す
+        for (const char *extension : { ".png", ".jpg", ".jpeg" }) {
+
+            const std::filesystem::path path =
                 directory + fileName_ + extension;
 
             if (std::filesystem::exists(path)) {
