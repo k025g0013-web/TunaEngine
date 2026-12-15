@@ -9,6 +9,8 @@
 #include <cassert>
 #include <algorithm>
 #include <cstdint>
+#include <numbers>
+#include <cmath>
 
 namespace Tuna {
 
@@ -59,6 +61,11 @@ namespace Tuna {
             32,
             textures,
             0xFFFFFFFF
+        );
+
+        modelManager_->CreateModel(
+            engine_->GetCommandList(),
+            "terrain"
         );
 
         //=========================================
@@ -442,10 +449,13 @@ namespace Tuna {
 
             ++i;
         }
+        ImGui::End(); // Particle Emitterを閉じる
 
         //=========================================
         // ライティング設定
         //=========================================
+
+        ImGui::Begin("Lighting");
 
         const char *lightingModes[] = {
             "None",
@@ -467,6 +477,14 @@ namespace Tuna {
             lighting_.SetLightMode(
                 static_cast<Lighting::LightingMode>(currentMode)
             );
+        }
+
+        if (ImGui::TreeNode("Directional Light")) {
+            DirectionalLight *light = lighting_.GetLightingData();
+            ImGui::ColorEdit4("Color", &light->color.x);
+            ImGui::DragFloat3("Direction", &light->direction.x, 0.01f, -1.0f, 1.0f);
+            ImGui::DragFloat("Intensity", &light->intensity, 0.01f, 0.0f, 10.0f);
+            ImGui::TreePop();
         }
 
         if (ImGui::TreeNode("Phong Reflection")) {
@@ -511,9 +529,173 @@ namespace Tuna {
             ImGui::TreePop();
         }
 
+        if (ImGui::TreeNode("Point Lights")) {
+            DirectionalLight *data = lighting_.GetLightingData();
+
+            if (ImGui::Button("Add Light")) {
+                lighting_.AddPointLight();
+            }
+            ImGui::Text("%d / %d", data->pointLightCount, kMaxPointLights);
+
+            int removeIndex = -1;
+
+            for (int i = 0; i < data->pointLightCount; ++i) {
+                PointLight &light = data->pointLights[i];
+                ImGui::PushID(i);
+                ImGui::Separator();
+                ImGui::Text("Light %d", i);
+                ImGui::SameLine();
+                if (ImGui::SmallButton("Remove")) {
+                    removeIndex = i;
+                }
+                ImGui::ColorEdit4("Color", &light.color.x);
+                ImGui::DragFloat3("Position", &light.position.x, 0.1f);
+                ImGui::DragFloat("Intensity", &light.intensity, 0.01f, 0.0f, 10.0f);
+                ImGui::DragFloat("Radius", &light.radius, 0.1f, 0.1f, 100.0f);
+                ImGui::DragFloat("Decay", &light.decay, 0.01f, 0.1f, 10.0f);
+                ImGui::PopID();
+            }
+
+            // ループが終わってから削除する
+            lighting_.RemovePointLight(removeIndex);
+
+            ImGui::TreePop();
+        }
+
+        if (ImGui::TreeNode("Spot Lights")) {
+            DirectionalLight *data = lighting_.GetLightingData();
+
+            // ライト追加
+            if (ImGui::Button("Add Light")) {
+                lighting_.AddSpotLight();
+            }
+
+            ImGui::Text(
+                "%d / %d",
+                data->spotLightCount,
+                kMaxSpotLights
+            );
+
+            int removeIndex = -1;
+
+            for (int i = 0; i < data->spotLightCount; ++i) {
+                SpotLight &light = data->spotLights[i];
+
+                ImGui::PushID(i);
+
+                ImGui::Separator();
+                ImGui::Text("Light %d", i);
+                ImGui::SameLine();
+
+                if (ImGui::SmallButton("Remove")) {
+                    removeIndex = i;
+                }
+
+                // 色
+                ImGui::ColorEdit4(
+                    "Color",
+                    &light.color.x
+                );
+
+                // 位置
+                ImGui::DragFloat3(
+                    "Position",
+                    &light.position.x,
+                    0.1f
+                );
+
+                // 照射方向
+                ImGui::DragFloat3(
+                    "Direction",
+                    &light.direction.x,
+                    0.01f,
+                    -1.0f,
+                    1.0f
+                );
+
+                // 強度
+                ImGui::DragFloat(
+                    "Intensity",
+                    &light.intensity,
+                    0.01f,
+                    0.0f,
+                    10.0f
+                );
+
+                // 照射距離
+                ImGui::DragFloat(
+                    "Distance",
+                    &light.distance,
+                    0.1f,
+                    0.1f,
+                    100.0f
+                );
+
+                // 距離減衰
+                ImGui::DragFloat(
+                    "Decay",
+                    &light.decay,
+                    0.01f,
+                    0.1f,
+                    10.0f
+                );
+
+                float angle = std::acos(
+                    std::clamp(light.cosAngle, -1.0f, 1.0f)
+                ) * 180.0f / std::numbers::pi_v<float>;
+
+                float falloffStartAngle = std::acos(
+                    std::clamp(light.cosFalloffStart, -1.0f, 1.0f)
+                ) * 180.0f / std::numbers::pi_v<float>;
+
+                if (ImGui::DragFloat("Angle", &angle, 0.5f, 1.0f, 89.0f))
+                {
+                    angle = std::clamp(angle, 1.0f, 89.0f);
+                    falloffStartAngle = (std::min)(falloffStartAngle, angle);
+
+                    light.cosAngle = std::cos(
+                        angle * std::numbers::pi_v<float> / 180.0f
+                    );
+
+                    light.cosFalloffStart = std::cos(
+                        falloffStartAngle * std::numbers::pi_v<float> / 180.0f
+                    );
+                }
+
+                if (ImGui::DragFloat(
+                    "Falloff Start",
+                    &falloffStartAngle,
+                    0.5f,
+                    1.0f,
+                    angle))
+                {
+                    falloffStartAngle = std::clamp(
+                        falloffStartAngle, 1.0f, angle
+                    );
+
+                    light.cosFalloffStart = std::cos(
+                        falloffStartAngle * std::numbers::pi_v<float> / 180.0f
+                    );
+                }
+
+                ImGui::PopID();
+            }
+
+            // ループが終わってから削除する
+            lighting_.RemoveSpotLight(removeIndex);
+
+            ImGui::TreePop();
+        }
+
+        ImGui::End(); // Lightingを閉じる
+
+      
         //=========================================
         // Sphere Settings
         //=========================================
+        ImGui::Begin("Sphere");
+
+        ImGui::SetNextItemOpen(true, ImGuiCond_Once); // 最初から開いておく
 
         if (ImGui::TreeNode("Sphere Settings")) {
 

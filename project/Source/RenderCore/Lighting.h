@@ -5,43 +5,56 @@
 
 namespace Tuna {
     struct PhongReflectionModel {
-        Vector4 ambientColor{ 1.0f, 1.0f, 1.0f, 1.0f }; // 環境光の色
-        Vector4 specularColor{ 1.0f, 1.0f, 1.0f, 1.0f };// 鏡面反射の色
+        Vector4 ambientColor;   
+        Vector4 specularColor;  
+        float ambientIntensity; 
+        float specularIntensity;
+        float shininess;        
+        Vector3 cameraPosition; 
+        float padding[2];       
+    };
 
-        float ambientIntensity = 0.1f;  // 環境光の強さ
-        float specularIntensity = 0.5f; // 鏡面反射の強さ
+    inline constexpr int kMaxPointLights = 8;
 
-        float shininess = 32.0f; // 光沢の鋭さ
+    struct PointLight {
+        Vector4 color;    
+        Vector3 position; 
+        float intensity;  
+        float radius;     
+        float decay;      
+        float padding[2];
+    };
 
-        // ConstantBufferのアライメント調整用
-        float padding = 0.0f;
+    inline constexpr int kMaxSpotLights = 8;
 
-        // カメラのワールド座標
-        Vector3 cameraPosition{};
+    struct SpotLight {
+        Vector4 color;
+        Vector3 position;
+        float intensity;
 
-        // ConstantBufferのアライメント調整用
-        float padding2 = 0.0f;
+        Vector3 direction;
+        float distance;
+
+        float decay;
+        float cosAngle;
+        float cosFalloffStart;
+        float padding;
     };
 
     struct DirectionalLight {
-
-        /// 光の色
         Vector4 color;
-
-        /// 光の向き
         Vector3 direction;
-
-        /// 光の強さ
         float intensity;
 
-        /// ライティング方式
         int lightMode;
+        int pointLightCount;
+        int spotLightCount;
 
-        /// ConstantBufferのアライメント調整用
-        float padding[3];
+        float padding[5];
 
-        // Phong反射モデルの設定
         PhongReflectionModel phong;
+        PointLight pointLights[kMaxPointLights];
+        SpotLight spotLights[kMaxSpotLights];
     };
 
     /// <summary>
@@ -115,6 +128,14 @@ namespace Tuna {
 
         // カメラの位置
         void SetCameraPosition(const Vector3 &position);
+
+        // ポイントライトの追加・削除
+        void AddPointLight();
+        void RemovePointLight(int index);
+
+        // スポットライトの追加・削除
+        void AddSpotLight();
+        void RemoveSpotLight(int index);
 
     private:
 
